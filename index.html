@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartConta Mercado Pro - Firebase Online</title>
+    <style>
+        :root {
+            --primary: #00ff87;
+            --primary-dark: #60efff;
+            --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #f5f6fa;
+            --text-secondary: #a0a8b5;
+            --danger: #ff4757;
+            --success-btn: linear-gradient(45deg, #00ff87, #60efff);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text);
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: var(--success-btn);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(0,255,135,0.3));
+        }
+
+        .digital-clock {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .month-total-card {
+            background: linear-gradient(135deg, rgba(0, 255, 135, 0.1), rgba(96, 239, 255, 0.1));
+            border: 1px solid rgba(0, 255, 135, 0.2);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 25px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            animation: fadeIn 0.6s ease-out;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .month-total-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 5px;
+        }
+
+        .month-total-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(0, 255, 135, 0.4);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr 1fr auto;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .form-group { grid-template-columns: 1fr; }
+            .header-area { flex-direction: column; text-align: center; }
+        }
+
+        input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder { color: rgba(255, 255, 255, 0.4); }
+        input:focus {
+            outline: none;
+            border-color: var(--primary-dark);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(96, 239, 255, 0.2);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .btn-primary { background: var(--success-btn); color: #0f2027; }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 137, 0.4);
+        }
+
+        .btn-danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+        }
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .market-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .market-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .market-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .market-name { font-weight: 700; font-size: 1.2rem; color: var(--primary-dark); }
+        .market-date { font-size: 0.8rem; color: var(--text-secondary); }
+
+        .market-items-list {
+            list-style: none;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .market-items-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .market-total {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: right;
+            margin-bottom: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header-area">
+        <h1>🛒 SmartConta Online</h1>
+        <div id="clock" class="digital-clock">00:00:00</div>
+    </div>
+
+    <div class="month-total-card">
+        <div class="month-total-label" id="monthLabel">Total Acumulado</div>
+        <div class="month-total-value" id="monthTotalValue">R$ 0,00</div>
+    </div>
+
+    <div class="glass-card">
+        <h2>Entrada de Itens</h2>
+        <div class="form-group">
+            <input type="text" id="mercadoInput" placeholder="Mercado (Ex: Carrefour)" required>
+            <input type="text" id="produtoInput" placeholder="Produto (Ex: Arroz)">
+            <input type="number" id="qtdInput" placeholder="Qtd" value="1" min="1">
+            <input type="number" id="precoInput" placeholder="Preço R$" step="0.01" min="0">
+            <button class="btn-primary" id="btnAdicionar">Adicionar Item</button>
+        </div>
+    </div>
+
+    <h2>Contas Online por Mercado</h2>
+    <div id="historicoMercados" class="history-grid"></div>
+</div>
+
+<!-- LIGAÇÃO COM O SEU CONFIG DO FIREBASE -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB0UERxPCqfCAU1ffBcat3epAxP9ELy6RY",
+      authDomain: "barbearia-if.firebaseapp.com",
+      databaseURL: "https://barbearia-if-default-rtdb.firebaseio.com",
+      projectId: "barbearia-if",
+      storageBucket: "barbearia-if.firebasestorage.app",
+      messagingSenderId: "1002587920605",
+      appId: "1:1002587920605:web:9f9da875bd7139867ea334"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Variável local sincronizada com o Firebase
+    let contasOnline = {};
+
+    // Elementos DOM
+    const mercadoInput = document.getElementById('mercadoInput');
+    const produtoInput = document.getElementById('produtoInput');
+    const qtdInput = document.getElementById('qtdInput');
+    const precoInput = document.getElementById('precoInput');
+    const btnAdicionar = document.getElementById('btnAdicionar');
+
+    // Manter o último mercado digitado salvo no celular
+    mercadoInput.value = localStorage.getItem('ultimoMercadoDigitado') || '';
+
+    // Relógio Digital Ativo
+    setInterval(() => {
+        const agora = new Date();
+        document.getElementById('clock').innerText = agora.toLocaleTimeString('pt-BR');
+    }, 1000);
+
+    // Escuta em TEMPO REAL as atualizações que vêm da nuvem
+    const contasRef = ref(db, 'contasMercado');
+    onValue(contasRef, (snapshot) => {
+        contasOnline = snapshot.val() || {};
+        atualizarInterface(contasOnline);
+    });
+
+    // Função Inteligente: Adicionar e Fechar conta de forma automatizada na nuvem
+    btnAdicionar.onclick = function() {
+        const mercado = mercadoInput.value.trim();
+        const produto = produtoInput.value.trim();
+        const qtd = parseInt(qtdInput.value) || 1;
+        const preco = parseFloat(precoInput.value) || 0;
+
+        if (!mercado) return alert('Por favor, digite o nome do mercado!');
+        if (!produto || preco <= 0) return alert('Insira um produto e um preço válido.');
+
+        const subtotalItem = qtd * preco;
+        const dataHoje = new Date().toLocaleDateString('pt-BR');
+        
+        localStorage.setItem('ultimoMercadoDigitado', mercado);
+
+        // Procura se já existe uma key correspondente a esse mercado HOJE na nuvem
+        let chaveContaExistente = null;
+        Object.keys(contasOnline).forEach(key => {
+            if(contasOnline[key].mercado.toLowerCase() === mercado.toLowerCase() && contasOnline[key].data === dataHoje) {
+                chaveContaExistente = key;
+            }
+        });
+
+        if (chaveContaExistente) {
+            // Atualiza conta existente
+            const conta = contasOnline[chaveContaExistente];
+            if(!conta.itens) conta.itens = [];
+            conta.itens.push({ produto, qtd, preco });
+            conta.total += subtotalItem;
+            
+            set(ref(db, 'contasMercado/' + chaveContaExistente), conta);
+        } else {
+            // Cria conta inteiramente nova
+            const novaContaRef = push(ref(db, 'contasMercado'));
+            set(novaContaRef, {
+                id: Date.now(),
+                mercado: mercado,
+                data: dataHoje,
+                itens: [{ produto, qtd, preco }],
+                total: subtotalItem
+            });
+        }
+
+        // Limpa formulário de produtos mantendo o foco
+        produtoInput.value = '';
+        precoInput.value = '';
+        qtdInput.value = '1';
+        produtoInput.focus();
+    };
+
+    function atualizarInterface(dados) {
+        const container = document.getElementById('historicoMercados');
+        container.innerHTML = '';
+
+        const dataAtual = new Date();
+        const mesAtual = String(dataAtual.getMonth() + 1).padStart(2, '0');
+        const anoAtual = String(dataAtual.getFullYear());
+        
+        const nomeMeses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        document.getElementById('monthLabel').innerText = `Total Acumulado de ${nomeMeses[dataAtual.getMonth()]} / ${anoAtual}`;
+
+        let somaTotalDoMes = 0;
+        const chaves = Object.keys(dados).reverse();
+
+        if (chaves.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color: var(--text-secondary); grid-column: 1/-1; padding: 20px;">Nenhuma conta online ativa.</p>';
+            document.getElementById('monthTotalValue').innerText = 'R$ 0,00';
+            return;
+        }
+
+        chaves.forEach((chave) => {
+            const compra = dados[chave];
+            
+            // Soma do mês inteligente
+            const partesData = compra.data.split('/');
+            if (partesData[1] === mesAtual && partesData[2] === anoAtual) {
+                somaTotalDoMes += compra.total;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'market-card glass-card';
+
+            let itensHTML = '';
+            if(compra.itens) {
+                compra.itens.forEach((item, index) => {
+                    itensHTML += `
+                        <li>
+                            <div>
+                                <span style="color: white; font-weight: 500;">${item.produto}</span>
+                                <small style="color: var(--text-secondary); margin-left: 5px;">(x${item.qtd})</small>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span>R$ ${(item.qtd * item.preco).toFixed(2)}</span>
+                                <button class="btn-danger btn-excluir-item" data-chave="${chave}" data-index="${index}" style="padding: 2px 6px; font-size: 11px; border-radius: 4px;">X</button>
+                            </div>
+                        </li>`;
+                });
+            }
+
+            card.innerHTML = `
+                <div>
+                    <div class="market-header">
+                        <span class="market-name">${compra.mercado}</span>
+                        <span class="market-date">${compra.data}</span>
+                    </div>
+                    <ul class="market-items-list">
+                        ${itensHTML}
+                    </ul>
+                </div>
+                <div>
+                    <div class="market-total">Total: R$ ${compra.total.toFixed(2)}</div>
+                    <button class="btn-danger btn-deletar-card" data-chave="${chave}" style="width: 100%; padding: 8px; font-size: 13px;">Excluir Conta</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        document.getElementById('monthTotalValue').innerText = `R$ ${somaTotalDoMes.toFixed(2)}`;
+        configurarEventosBotoes();
+    }
+
+    function configurarEventosBotoes() {
+        // Evento para excluir um produto individual direto na nuvem
+        document.querySelectorAll('.btn-excluir-item').forEach(btn => {
+            btn.onclick = function() {
+                const chave = this.getAttribute('data-chave');
+                const index = parseInt(this.getAttribute('data-index'));
+                
+                const conta = contasOnline[chave];
+                const itemRemovido = conta.itens[index];
+                
+                conta.total -= (itemRemovido.qtd * itemRemovido.preco);
+                conta.itens.splice(index, 1);
+
+                if(conta.itens.length === 0) {
+                    remove(ref(db, 'contasMercado/' + chave));
+                } else {
+                    set(ref(db, 'contasMercado/' + chave), conta);
+                }
+            };
+        });
+
+        // Evento para deletar o card inteiro na nuvem
+        document.querySelectorAll('.btn-deletar-card').forEach(btn => {
+            btn.onclick = function() {
+                const chave = this.getAttribute('data-chave');
+                if(confirm("Deseja apagar esta conta online do banco de dados?")) {
+                    remove(ref(db, 'contasMercado/' + chave));
+                }
+            };
+        });
+    }
+</script>
+</body>
+</html>
